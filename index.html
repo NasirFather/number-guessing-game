@@ -53,6 +53,10 @@
     text-align: center;
   }
   h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .welcome { margin: 0 0 10px; font-size: 1.3rem; }
+  .confetti { position: fixed; top: -2rem; font-size: 1.8rem; pointer-events: none; animation: fall 2.6s linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
   .sub { margin: 0 0 22px; color: var(--muted); }
   input {
     width: 7ch;
@@ -88,7 +92,8 @@
 </head>
 <body>
 <main>
-  <h1>Number Guessing Game</h1>
+  <p class="welcome" aria-hidden="true">👋🎉🎯🎉👋</p>
+  <h1>Welcome to the Number Guessing Game!</h1>
   <p class="sub" id="prompt"></p>
 
   <input id="guess" type="number" inputmode="numeric" min="1" max="10" aria-label="Your guess" autofocus>
@@ -126,6 +131,19 @@
     score.textContent = "Wins: " + wins + "   Losses: " + losses;
   }
 
+  function confetti() {
+    const pieces = ["🎉", "🎊", "🥳", "🏆", "⭐"];
+    for (let i = 0; i < 24; i++) {
+      const el = document.createElement("span");
+      el.className = "confetti";
+      el.textContent = pieces[i % pieces.length];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDelay = Math.random() * 0.8 + "s";
+      document.body.appendChild(el);
+      setTimeout(function () { el.remove(); }, 3600);
+    }
+  }
+
   function endRound() {
     input.disabled = true;
     guessBtn.disabled = true;
@@ -157,7 +175,8 @@
 
     if (guess === secret) {
       wins++;
-      show("Correct! You guessed it in " + attempts + (attempts === 1 ? " try" : " tries") + " 💯", "win");
+      show("🎉🥳 Congratulations! You guessed it in " + attempts + (attempts === 1 ? " try" : " tries") + " 🏆💯", "win");
+      confetti();
       endRound();
     } else if (attempts >= MAX_ATTEMPTS) {
       losses++;
